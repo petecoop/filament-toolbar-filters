@@ -5,12 +5,17 @@ declare(strict_types=1);
 use Filament\Facades\Filament;
 use Filament\Panel;
 use Filament\Support\Facades\FilamentView;
+use Filament\Tables\Filters\BaseFilter;
 use Filament\Tables\Table;
 use Filament\Tables\View\TablesRenderHook;
 use Livewire\Livewire;
 use Petecoop\FilamentToolbarFilters\Tests\Fixtures\User;
 use Petecoop\FilamentToolbarFilters\Tests\Fixtures\UsersTable;
 use Petecoop\FilamentToolbarFilters\ToolbarFiltersPlugin;
+
+afterEach(function () {
+    UsersTable::$keyBindings = null;
+});
 
 it('auto-registers the table macro and boots as a panel plugin', function () {
     expect(Table::hasMacro('toolbarFilters'))->toBeTrue();
@@ -112,4 +117,37 @@ it('leaves filter configuration alone for an empty toolbar filter list', functio
 
     expect($table->toolbarFilters([]))->toBe($table);
     expect($table->hasDeferredFilters())->toBeTrue();
+});
+
+it('listens for the key bindings of a toolbar filter', function (string|array $bindings, array $directives) {
+    UsersTable::$keyBindings = $bindings;
+
+    preg_match_all('/x-mousetrap[^\s=]*/', Livewire::test(UsersTable::class)->html(), $matches);
+
+    expect($matches[0])->toBe($directives);
+})->with([
+    'modifiers' => [
+        ['command+k',                    'ctrl+k'],
+        ['x-mousetrap.global.command-k', 'x-mousetrap.global.ctrl-k'],
+    ],
+    'plain key is not global' => ['v', ['x-mousetrap.v']],
+    'shift is not global' => ['shift+v', ['x-mousetrap.shift-v']],
+    'sequence' => ['g v', ['x-mousetrap.g--v']],
+    'slash' => ['mod+/', ['x-mousetrap.global.mod-slash']],
+]);
+
+it('evaluates key binding closures with the filter', function () {
+    UsersTable::$keyBindings = static fn (BaseFilter $filter): string => $filter->getName()[0];
+
+    Livewire::test(UsersTable::class)->assertSee('x-mousetrap.v=', escape: false);
+});
+
+it('ignores key bindings of filters outside the toolbar', function () {
+    UsersTable::$keyBindings = 'v';
+
+    Livewire::test(UsersTable::class, ['useToolbar' => false])->assertDontSee('x-mousetrap', escape: false);
+});
+
+it('does not listen for keys without key bindings', function () {
+    Livewire::test(UsersTable::class)->assertDontSee('x-mousetrap', escape: false);
 });

@@ -41,6 +41,7 @@ class ToolbarFilters
                     $filters[$name] = ToolbarFilterGroup::make($filter->getSchemaComponents())
                         ->statePath($name)
                         ->key($name)
+                        ->keyBindings(FilterKeyBindings::get($filter))
                         ->columnSpan($filter->getColumnSpan())
                         ->columnStart($filter->getColumnStart())
                         ->columns($filter->getColumns());

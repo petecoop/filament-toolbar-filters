@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Petecoop\FilamentToolbarFilters\Tests\Fixtures;
 
+use Closure;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Grouping\Group;
@@ -15,6 +16,9 @@ use Livewire\Attributes\Url;
 class UsersTable extends TableWidget
 {
     protected static bool $isLazy = false;
+
+    /** @var string|array<string>|Closure|null */
+    public static string|array|Closure|null $keyBindings = null;
 
     public bool $useToolbar = true;
 
@@ -37,6 +41,7 @@ class UsersTable extends TableWidget
                 Filter::make('verified')
                     ->label('Verified')
                     ->toggle()
+                    ->keyBindings(static::$keyBindings)
                     ->query(static fn (Builder $query): Builder => $query->whereNotNull('email_verified_at')),
                 Filter::make('match')
                     ->label('Menu match')

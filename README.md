@@ -44,6 +44,32 @@ return $table
     ->toolbarFilters(['is_verified']);
 ```
 
+## Keyboard shortcuts
+
+Use `keyBindings` on a filter to toggle, open or focus it from the keyboard:
+
+```php
+SelectFilter::make('status')
+    ->options([
+        // ...
+    ])
+    ->keyBindings(['command+shift+s', 'ctrl+shift+s']),
+Filter::make('is_verified')
+    ->toggle()
+    ->keyBindings('v'),
+```
+
+This works like [`keyBindings` on Filament actions](https://filamentphp.com/docs/5.x/actions/overview#registering-keybindings)
+and uses the same [Mousetrap](https://craig.is/killing/mice) key codes, including
+sequences such as `g v`. It also accepts a closure.
+
+- A filter with a single toggle or checkbox is switched on or off.
+- Any other filter has its first field focused, without changing its value. If that
+  field is a select, its options are opened too.
+- Shortcuts using `command`, `ctrl`, `meta` or `mod` also work while typing in
+  another field. Any others, such as `v`, are ignored while typing.
+- Only filters displayed in the toolbar respond to their shortcut.
+
 ## Position
 
 The default is `TablesRenderHook::TOOLBAR_GROUPING_SELECTOR_AFTER`, inside the
