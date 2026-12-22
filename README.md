@@ -85,6 +85,18 @@ ToolbarFiltersPlugin::make()
 
 Use a hook inside the table toolbar.
 
+## Styling
+
+Selects shrink to fit their selected label, which can also squash the dropdown
+options. Set a minimum width in your panel's
+[custom theme](https://filamentphp.com/docs/5.x/styling/overview#creating-a-custom-theme):
+
+```css
+[data-toolbar-filters] .fi-fo-select {
+    min-width: 12rem;
+}
+```
+
 ## Current constraints
 
 - The macro sets **all** table filters to apply immediately (`deferFilters(false)`).
